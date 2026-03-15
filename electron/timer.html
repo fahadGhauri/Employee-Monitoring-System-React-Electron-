@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      background: transparent;
+      overflow: hidden;
+      width: 130px;
+      height: 44px;
+    }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 8px 14px;
+      width: 130px;
+      height: 44px;
+      cursor: move;
+      user-select: none;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: #22c55e;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .time {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="timer-box" id="box">
+    <div class="dot"></div>
+    <div class="time" id="time">00:00:00</div>
+  </div>
+
+  <script>
+    // Drag to move
+    const box = document.getElementById('box')
+    let isDragging = false
+    let startX, startY
+
+    box.addEventListener('mousedown', (e) => {
+      isDragging = true
+      startX = e.screenX
+      startY = e.screenY
+    })
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return
+      const dx = e.screenX - startX
+      const dy = e.screenY - startY
+      startX = e.screenX
+      startY = e.screenY
+      window.screenX += dx
+      window.screenY += dy
+    })
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false
+    })
+
+    // Timer update from main
+    window.electron.onTick(({ seconds }) => {
+      const h = String(Math.floor(seconds / 3600)).padStart(2, '0')
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')
+      const s = String(seconds % 60).padStart(2, '0')
+      document.getElementById('time').textContent = `${h}:${m}:${s}`
+    })
+  </script>
+</body>
+</html>
